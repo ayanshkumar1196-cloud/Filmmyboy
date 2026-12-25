@@ -1,0 +1,1459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StreamVault — Exclusive Video Portal</title>
+
+  <!-- Portal CSS: Login / Sign Up page par yeh DISABLED rahega (No CSS on Auth Page) -->
+  <style id="portal-css" disabled>
+    :root {
+      --bg-main: #0b0f17;
+      --bg-surface: #131a26;
+      --bg-surface-2: #1b2434;
+      --bg-hover: #243044;
+      --border: #28354a;
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --accent: #6366f1;
+      --accent-hover: #4f46e5;
+      --accent-soft: rgba(99, 102, 241, 0.16);
+      --admin: #f59e0b;
+      --admin-soft: rgba(245, 158, 11, 0.15);
+      --success: #10b981;
+      --danger: #ef4444;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 18px;
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg-main);
+      color: var(--text-primary);
+      line-height: 1.5;
+    }
+
+    button, input, textarea, select {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+    }
+
+    /* Toast */
+    #toast-container {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-width: min(360px, calc(100vw - 32px));
+    }
+    .toast {
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      padding: 12px 16px;
+      border-radius: var(--radius-sm);
+      box-shadow: var(--shadow);
+      font-size: 0.9rem;
+    }
+    .toast.success { border-left-color: var(--success); }
+    .toast.error { border-left-color: var(--danger); }
+    .toast.warning { border-left-color: var(--admin); }
+
+    /* Buttons & Forms */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: var(--radius-sm);
+      font-weight: 600;
+      font-size: 0.92rem;
+      transition: all 0.16s ease;
+    }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover:not(:disabled) { background: var(--accent-hover); }
+    .btn-primary:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-admin {
+      background: linear-gradient(135deg, #f59e0b, #ea580c);
+      color: #fff;
+    }
+    .btn-admin:hover:not(:disabled) { filter: brightness(1.08); }
+    .btn-secondary {
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border);
+      color: var(--text-primary);
+    }
+    .btn-secondary:hover { background: var(--bg-hover); }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-danger:hover { opacity: 0.9; }
+    .btn-sm { padding: 7px 12px; font-size: 0.82rem; }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+    .form-group label {
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+    .form-control {
+      width: 100%;
+      padding: 11px 14px;
+      background: var(--bg-main);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-size: 0.94rem;
+      outline: none;
+    }
+    .form-control:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    /* Navbar */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(19, 26, 38, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+    }
+    .navbar-inner {
+      max-width: 1360px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .nav-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.25rem;
+    }
+    .nav-search {
+      flex: 1;
+      max-width: 440px;
+      min-width: 200px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg-main);
+      border: 1px solid var(--border);
+      border-radius: 99px;
+      padding: 8px 14px;
+    }
+    .nav-search input {
+      width: 100%;
+      background: none;
+      border: none;
+      outline: none;
+      font-size: 0.9rem;
+    }
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .user-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 99px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+    .role-badge {
+      padding: 2px 8px;
+      border-radius: 99px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+    .role-badge.admin {
+      background: var(--admin-soft);
+      color: #fbbf24;
+      border: 1px solid rgba(245, 158, 11, 0.4);
+    }
+    .role-badge.user {
+      background: var(--accent-soft);
+      color: #a5b4fc;
+    }
+
+    /* Main Content */
+    .container {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 22px 20px 60px;
+    }
+    .admin-banner {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.12), rgba(99, 102, 241, 0.12));
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+      margin-bottom: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .admin-banner h3 { font-size: 1rem; color: #fcd34d; margin-bottom: 2px; }
+    .admin-banner p { font-size: 0.85rem; color: var(--text-secondary); }
+
+    .category-bar {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 10px;
+      margin-bottom: 18px;
+    }
+    .cat-chip {
+      padding: 7px 14px;
+      border-radius: 99px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+    .cat-chip:hover { background: var(--bg-hover); color: var(--text-primary); }
+    .cat-chip.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    /* Video Grid */
+    .video-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 20px;
+    }
+    .video-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.18s ease, border-color 0.18s ease;
+      display: flex;
+      flex-direction: column;
+    }
+    .video-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--accent);
+      box-shadow: var(--shadow);
+    }
+    .thumb-box {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #000;
+      overflow: hidden;
+    }
+    .thumb-box img, .thumb-box video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .duration-tag {
+      position: absolute;
+      bottom: 8px;
+      right: 8px;
+      background: rgba(0, 0, 0, 0.8);
+      color: #fff;
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 4px;
+    }
+    .card-body {
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
+    }
+    .card-title {
+      font-weight: 700;
+      font-size: 1rem;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .card-meta {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: auto;
+      padding-top: 6px;
+    }
+    .cat-pill {
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border);
+      padding: 2px 8px;
+      border-radius: 99px;
+      font-size: 0.74rem;
+      color: var(--text-secondary);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 64px 20px;
+      background: var(--bg-surface);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius-lg);
+      color: var(--text-secondary);
+    }
+    .empty-state h3 { color: var(--text-primary); margin-bottom: 6px; }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.8);
+      backdrop-filter: blur(4px);
+      z-index: 200;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal {
+      width: 100%;
+      max-width: 640px;
+      max-height: 92vh;
+      overflow-y: auto;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow);
+      padding: 22px;
+    }
+    .modal.modal-lg { max-width: 920px; }
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .close-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--bg-surface-2);
+      color: var(--text-secondary);
+      font-size: 1.2rem;
+    }
+    .close-btn:hover { background: var(--bg-hover); color: var(--text-primary); }
+
+    .dropzone {
+      border: 2px dashed var(--border);
+      background: var(--bg-main);
+      border-radius: var(--radius-md);
+      padding: 24px 16px;
+      text-align: center;
+      cursor: pointer;
+      margin-bottom: 14px;
+    }
+    .dropzone:hover { border-color: var(--admin); }
+    .preview-video-box {
+      width: 100%;
+      max-height: 260px;
+      background: #000;
+      border-radius: var(--radius-sm);
+      margin-bottom: 14px;
+      overflow: hidden;
+    }
+    .preview-video-box video { width: 100%; max-height: 260px; display: block; }
+
+    .progress-wrap {
+      margin: 14px 0;
+      background: var(--bg-main);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+    }
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background: var(--bg-surface-2);
+      border-radius: 99px;
+      overflow: hidden;
+      margin: 8px 0;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #f59e0b, #10b981);
+      transition: width 0.2s ease;
+    }
+
+    .player-wrapper {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #000;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+    .player-wrapper video { width: 100%; height: 100%; display: block; }
+    .player-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+    .comment-item {
+      background: var(--bg-main);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      margin-bottom: 8px;
+    }
+    .comment-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      margin-bottom: 4px;
+    }
+    .comment-top strong { color: var(--text-primary); }
+
+    @media (max-width: 640px) {
+      .nav-search { order: 3; max-width: 100%; min-width: 100%; }
+      .modal { padding: 16px; }
+    }
+  </style>
+</head>
+<body>
+
+<div id="toast-container"></div>
+
+<p id="app-loader">Loading StreamVault...</p>
+
+<!-- ==================== PURE HTML AUTH VIEW (NO CSS) ==================== -->
+<section id="auth-view" hidden>
+  <h1>StreamVault</h1>
+  <p>Exclusive Video Portal — Sirf Admin hi video upload kar sakta hai.</p>
+  <hr />
+
+  <div>
+    <button type="button" id="tab-login">User Login</button>
+    <button type="button" id="tab-signup">User Sign Up</button>
+    <button type="button" id="tab-admin">Admin Login</button>
+  </div>
+  <br />
+
+  <p id="auth-msg"></p>
+
+  <!-- 1. User Login Form (Pure HTML) -->
+  <form id="form-login">
+    <fieldset>
+      <legend><b>User Login</b></legend>
+      <p>
+        <label for="login-username">Username:</label><br />
+        <input id="login-username" type="text" placeholder="Enter username" required autocomplete="username" />
+      </p>
+      <p>
+        <label for="login-password">Password:</label><br />
+        <input id="login-password" type="password" placeholder="Enter password" required autocomplete="current-password" />
+      </p>
+      <p>
+        <label><input type="checkbox" id="login-show-pw" /> Show Password</label>
+      </p>
+      <button type="submit" id="btn-login-submit">Login</button>
+    </fieldset>
+  </form>
+
+  <!-- 2. User Sign Up Form (Pure HTML) -->
+  <form id="form-signup" hidden>
+    <fieldset>
+      <legend><b>User Sign Up</b></legend>
+      <p>
+        <label for="signup-username">Choose Username:</label><br />
+        <input id="signup-username" type="text" placeholder="e.g. rahul_99" required />
+      </p>
+      <p>
+        <label for="signup-password">Create Password (min 6 characters):</label><br />
+        <input id="signup-password" type="password" placeholder="Minimum 6 characters" required minlength="6" />
+      </p>
+      <p>
+        <label for="signup-confirm">Confirm Password:</label><br />
+        <input id="signup-confirm" type="password" placeholder="Re-enter password" required minlength="6" />
+      </p>
+      <p>
+        <label><input type="checkbox" id="signup-show-pw" /> Show Password</label>
+      </p>
+      <button type="submit" id="btn-signup-submit">Sign Up</button>
+      <p><small>Note: Normal users sirf video dekh sakte hain, upload nahi kar sakte.</small></p>
+    </fieldset>
+  </form>
+
+  <!-- 3. Admin Login Form (Pure HTML) -->
+  <form id="form-admin" hidden>
+    <fieldset>
+      <legend><b>Admin Login (Only Admin Can Upload Videos)</b></legend>
+      <p>
+        <label for="admin-username">Admin Username:</label><br />
+        <input id="admin-username" type="text" value="admin" required />
+      </p>
+      <p>
+        <label for="admin-password">Admin Password:</label><br />
+        <input id="admin-password" type="password" placeholder="Enter Admin Password" required />
+      </p>
+      <p>
+        <label><input type="checkbox" id="admin-show-pw" /> Show Password</label>
+      </p>
+      <button type="submit" id="btn-admin-submit">Login as Admin</button>
+    </fieldset>
+  </form>
+</section>
+
+<!-- ==================== MAIN VIDEO PORTAL VIEW ==================== -->
+<section id="app-view" hidden>
+  <header class="navbar">
+    <div class="navbar-inner">
+      <div class="nav-left">
+        <span>🎬 StreamVault</span>
+      </div>
+
+      <div class="nav-search">
+        <input id="search-input" type="text" placeholder="Search videos..." />
+      </div>
+
+      <div class="nav-right">
+        <div class="user-pill">
+          <span id="nav-username">User</span>
+          <span id="nav-role-badge" class="role-badge user">Viewer</span>
+        </div>
+
+        <!-- Sirf Admin ko dikhega -->
+        <button id="btn-open-upload" class="btn btn-admin btn-sm" hidden>
+          + Upload Video
+        </button>
+
+        <button id="btn-logout" class="btn btn-secondary btn-sm">Logout</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Admin Studio Banner (Sirf Admin ke liye) -->
+    <div id="admin-banner" class="admin-banner" hidden>
+      <div>
+        <h3>👑 Admin Studio Active — Exclusive Upload Control</h3>
+        <p>सिर्फ आप ही यहाँ वीडियो अपलोड और डिलीट कर सकते हैं। बाकी सभी यूज़र्स केवल वीडियो देख सकते हैं।</p>
+      </div>
+      <button id="btn-banner-upload" class="btn btn-admin btn-sm">+ Upload New Video</button>
+    </div>
+
+    <!-- Category Filter -->
+    <div class="category-bar" id="category-bar">
+      <button class="cat-chip active" data-cat="All">All Videos</button>
+      <button class="cat-chip" data-cat="Entertainment">Entertainment</button>
+      <button class="cat-chip" data-cat="Education">Education</button>
+      <button class="cat-chip" data-cat="Music">Music</button>
+      <button class="cat-chip" data-cat="Tech">Tech</button>
+      <button class="cat-chip" data-cat="Vlogs">Vlogs</button>
+      <button class="cat-chip" data-cat="Other">Other</button>
+    </div>
+
+    <!-- Videos Grid -->
+    <div id="video-grid" class="video-grid"></div>
+
+    <div id="empty-videos" class="empty-state" hidden>
+      <h3>No videos found</h3>
+      <p id="empty-subtext">Abhi koi video upload nahi kiya gaya hai.</p>
+    </div>
+  </main>
+</section>
+
+<!-- ==================== ADMIN UPLOAD MODAL ==================== -->
+<div id="upload-modal" class="modal-backdrop" hidden>
+  <div class="modal">
+    <div class="modal-header">
+      <h3>🎬 Upload Video (Admin Only)</h3>
+      <button type="button" class="close-btn" id="close-upload-modal">&times;</button>
+    </div>
+
+    <form id="form-upload-video">
+      <input type="file" id="video-file-input" accept="video/mp4,video/webm,video/ogg,video/quicktime,video/*" hidden />
+      <div class="dropzone" id="video-dropzone">
+        <p style="font-weight:700; margin-bottom:4px;">📱 Select Video from Mobile Gallery or Computer</p>
+        <p style="font-size:0.82rem; color:var(--text-secondary);">Supported: MP4, WebM, MOV (Max 500MB)</p>
+        <p id="selected-file-name" style="margin-top:8px; font-size:0.85rem; color:var(--admin); font-weight:600;"></p>
+      </div>
+
+      <div id="preview-box" class="preview-video-box" hidden>
+        <video id="upload-video-preview" controls playsinline></video>
+      </div>
+
+      <div class="form-group">
+        <label for="video-title">Video Title *</label>
+        <input id="video-title" class="form-control" type="text" placeholder="Enter video title" required maxlength="120" />
+      </div>
+
+      <div class="form-group">
+        <label for="video-category">Category</label>
+        <select id="video-category" class="form-control">
+          <option value="Entertainment">Entertainment</option>
+          <option value="Education">Education</option>
+          <option value="Music">Music</option>
+          <option value="Tech">Tech</option>
+          <option value="Vlogs">Vlogs</option>
+          <option value="Other">Other</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="video-desc">Description</label>
+        <textarea id="video-desc" class="form-control" rows="3" placeholder="Write something about this video..."></textarea>
+      </div>
+
+      <div class="form-group">
+        <label for="thumb-file-input">Custom Thumbnail (Optional — auto-captured if empty)</label>
+        <input id="thumb-file-input" class="form-control" type="file" accept="image/jpeg,image/png,image/webp" />
+      </div>
+
+      <div id="upload-progress-box" class="progress-wrap" hidden>
+        <div style="display:flex; justify-content:space-between; font-size:0.85rem; font-weight:600;">
+          <span id="upload-status-text">Uploading video...</span>
+          <span id="upload-percent">0%</span>
+        </div>
+        <div class="progress-track">
+          <div id="upload-progress-fill" class="progress-fill"></div>
+        </div>
+        <button type="button" id="btn-cancel-upload" class="btn btn-danger btn-sm">Cancel Upload</button>
+      </div>
+
+      <div style="display:flex; gap:10px; justify-content:flex-end; margin-top:14px;">
+        <button type="button" class="btn btn-secondary" id="btn-cancel-modal">Close</button>
+        <button type="submit" id="btn-submit-upload" class="btn btn-admin">Publish Video</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ==================== VIDEO PLAYER MODAL ==================== -->
+<div id="player-modal" class="modal-backdrop" hidden>
+  <div class="modal modal-lg">
+    <div class="modal-header">
+      <h3 id="player-title">Video Title</h3>
+      <button type="button" class="close-btn" id="close-player-modal">&times;</button>
+    </div>
+
+    <div class="player-wrapper">
+      <video id="main-video-player" controls autoplay playsinline></video>
+    </div>
+
+    <div class="player-actions">
+      <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+        <span id="player-category" class="cat-pill">Category</span>
+        <span id="player-date" style="font-size:0.82rem; color:var(--text-secondary);"></span>
+      </div>
+
+      <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+        <button id="btn-like-video" class="btn btn-secondary btn-sm">
+          👍 Like (<span id="player-like-count">0</span>)
+        </button>
+        <button id="btn-delete-video" class="btn btn-danger btn-sm" hidden>
+          🗑 Delete Video
+        </button>
+      </div>
+    </div>
+
+    <p id="player-desc" style="font-size:0.92rem; color:var(--text-secondary); white-space:pre-wrap; margin-bottom:18px;"></p>
+
+    <div style="border-top:1px solid var(--border); padding-top:14px;">
+      <h4 style="font-size:0.95rem; margin-bottom:10px;">Comments (<span id="comment-count">0</span>)</h4>
+      <form id="form-comment" style="display:flex; gap:8px; margin-bottom:14px;">
+        <input id="comment-input" class="form-control" type="text" placeholder="Write a comment..." required maxlength="300" />
+        <button type="submit" class="btn btn-primary btn-sm">Post</button>
+      </form>
+      <div id="comments-list"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== FIREBASE & APP LOGIC ==================== -->
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import {
+    getAuth,
+    createUserWithEmailAndPassword,
+    signInWithEmailAndPassword,
+    signOut,
+    onAuthStateChanged
+  } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+  import {
+    getFirestore,
+    collection,
+    doc,
+    setDoc,
+    getDoc,
+    addDoc,
+    deleteDoc,
+    query,
+    orderBy,
+    onSnapshot,
+    serverTimestamp
+  } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+  import {
+    getStorage,
+    ref,
+    uploadBytesResumable,
+    uploadBytes,
+    getDownloadURL,
+    deleteObject
+  } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js";
+
+  // Your Firebase Config
+  const firebaseConfig = {
+    apiKey: "AIzaSyDjfpkiih-Yo0504FPrUjaHSpsygUw8oFk",
+    authDomain: "d--chat-web.firebaseapp.com",
+    projectId: "d--chat-web",
+    storageBucket: "d--chat-web.firebasestorage.app",
+    messagingSenderId: "732309250762",
+    appId: "1:732309250762:web:7483ea29d13b20938f8a33",
+    measurementId: "G-8L5LBVD71W"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db = getFirestore(app);
+  const storage = getStorage(app);
+
+  // Admin Credentials (Password: 20634)
+  const ADMIN_USERNAME = "admin";
+  const ADMIN_PIN = "20634";
+  const ADMIN_EMAIL = "admin@streamvault.admin";
+  const ADMIN_AUTH_PASS = "Admin#20634_StreamVault!";
+
+  // App State
+  let currentUser = null;
+  let currentProfile = null;
+  let isAdminUser = false;
+  let allVideos = [];
+  let activeCategory = "All";
+  let searchTerm = "";
+  let selectedVideoFile = null;
+  let selectedVideoDuration = 0;
+  let activeUploadTask = null;
+  let unsubVideos = null;
+  let unsubLikes = null;
+  let unsubComments = null;
+  let currentPlayingVideo = null;
+  let userLikedCurrent = false;
+
+  // DOM Elements
+  const portalCss = document.getElementById("portal-css");
+  const appLoader = document.getElementById("app-loader");
+  const authView = document.getElementById("auth-view");
+  const appView = document.getElementById("app-view");
+  const authMsg = document.getElementById("auth-msg");
+
+  const formLogin = document.getElementById("form-login");
+  const formSignup = document.getElementById("form-signup");
+  const formAdmin = document.getElementById("form-admin");
+
+  const navUsername = document.getElementById("nav-username");
+  const navRoleBadge = document.getElementById("nav-role-badge");
+  const btnOpenUpload = document.getElementById("btn-open-upload");
+  const btnBannerUpload = document.getElementById("btn-banner-upload");
+  const adminBanner = document.getElementById("admin-banner");
+
+  const videoGrid = document.getElementById("video-grid");
+  const emptyVideos = document.getElementById("empty-videos");
+  const emptySubtext = document.getElementById("empty-subtext");
+
+  const uploadModal = document.getElementById("upload-modal");
+  const formUploadVideo = document.getElementById("form-upload-video");
+  const videoFileInput = document.getElementById("video-file-input");
+  const videoDropzone = document.getElementById("video-dropzone");
+  const previewBox = document.getElementById("preview-box");
+  const uploadVideoPreview = document.getElementById("upload-video-preview");
+  const selectedFileName = document.getElementById("selected-file-name");
+  const thumbFileInput = document.getElementById("thumb-file-input");
+  const uploadProgressBox = document.getElementById("upload-progress-box");
+  const uploadProgressFill = document.getElementById("upload-progress-fill");
+  const uploadPercent = document.getElementById("upload-percent");
+  const uploadStatusText = document.getElementById("upload-status-text");
+  const btnSubmitUpload = document.getElementById("btn-submit-upload");
+
+  const playerModal = document.getElementById("player-modal");
+  const mainVideoPlayer = document.getElementById("main-video-player");
+  const btnLikeVideo = document.getElementById("btn-like-video");
+  const btnDeleteVideo = document.getElementById("btn-delete-video");
+
+  // Helpers
+  function setAuthMessage(text) {
+    authMsg.textContent = text;
+  }
+
+  function showToast(msg, type = "info") {
+    if (portalCss.disabled) {
+      setAuthMessage(msg);
+      return;
+    }
+    const container = document.getElementById("toast-container");
+    const el = document.createElement("div");
+    el.className = `toast ${type}`;
+    el.textContent = msg;
+    container.appendChild(el);
+    setTimeout(() => el.remove(), 4000);
+  }
+
+  function formatDuration(sec) {
+    if (!sec || isNaN(sec)) return "0:00";
+    const m = Math.floor(sec / 60);
+    const s = Math.floor(sec % 60);
+    return `${m}:${s < 10 ? "0" : ""}${s}`;
+  }
+
+  function formatDate(ts) {
+    if (!ts) return "Just now";
+    const d = ts.toDate ? ts.toDate() : new Date(ts);
+    return d.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
+  }
+
+  function escapeHtml(str = "") {
+    return str.replace(/[&<>"']/g, m => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    }[m]));
+  }
+
+  // ==================== AUTH VIEW LOGIC (PURE HTML) ====================
+  function switchAuthTab(mode) {
+    setAuthMessage("");
+    formLogin.hidden = mode !== "login";
+    formSignup.hidden = mode !== "signup";
+    formAdmin.hidden = mode !== "admin";
+  }
+
+  document.getElementById("tab-login").addEventListener("click", () => switchAuthTab("login"));
+  document.getElementById("tab-signup").addEventListener("click", () => switchAuthTab("signup"));
+  document.getElementById("tab-admin").addEventListener("click", () => switchAuthTab("admin"));
+
+  document.getElementById("login-show-pw").addEventListener("change", (e) => {
+    document.getElementById("login-password").type = e.target.checked ? "text" : "password";
+  });
+  document.getElementById("signup-show-pw").addEventListener("change", (e) => {
+    const t = e.target.checked ? "text" : "password";
+    document.getElementById("signup-password").type = t;
+    document.getElementById("signup-confirm").type = t;
+  });
+  document.getElementById("admin-show-pw").addEventListener("change", (e) => {
+    document.getElementById("admin-password").type = e.target.checked ? "text" : "password";
+  });
+
+  function validateUsername(raw) {
+    const clean = raw.trim().toLowerCase();
+    if (!/^[a-z0-9_]{3,20}$/.test(clean)) {
+      return { valid: false, msg: "Username must be 3-20 chars (letters, numbers, underscore only)." };
+    }
+    if (clean === "admin" || clean.includes("admin")) {
+      return { valid: false, msg: "Username containing 'admin' is reserved!" };
+    }
+    return { valid: true, username: clean, email: `${clean}@streamvault.user` };
+  }
+
+  // 1. User Sign Up
+  formSignup.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const rawUser = document.getElementById("signup-username").value;
+    const pass = document.getElementById("signup-password").value;
+    const confirm = document.getElementById("signup-confirm").value;
+
+    const check = validateUsername(rawUser);
+    if (!check.valid) return setAuthMessage(check.msg);
+    if (pass.length < 6) return setAuthMessage("Password must be at least 6 characters.");
+    if (pass !== confirm) return setAuthMessage("Passwords do not match!");
+
+    const btn = document.getElementById("btn-signup-submit");
+    btn.disabled = true;
+    btn.textContent = "Creating account...";
+    setAuthMessage("");
+
+    try {
+      const cred = await createUserWithEmailAndPassword(auth, check.email, pass);
+      await setDoc(doc(db, "users", cred.user.uid), {
+        username: check.username,
+        role: "user",
+        createdAt: serverTimestamp()
+      });
+      formSignup.reset();
+    } catch (err) {
+      if (err.code === "auth/email-already-in-use") {
+        setAuthMessage("This username is already taken. Try another.");
+      } else {
+        setAuthMessage(err.message);
+      }
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "Sign Up";
+    }
+  });
+
+  // 2. User Login
+  formLogin.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const rawUser = document.getElementById("login-username").value.trim().toLowerCase();
+    const pass = document.getElementById("login-password").value;
+
+    if (!rawUser || !pass) return setAuthMessage("Enter username and password.");
+    if (rawUser === "admin") {
+      return setAuthMessage("Admin login ke liye 'Admin Login' button par click karein.");
+    }
+
+    const email = `${rawUser}@streamvault.user`;
+    const btn = document.getElementById("btn-login-submit");
+    btn.disabled = true;
+    btn.textContent = "Logging in...";
+    setAuthMessage("");
+
+    try {
+      await signInWithEmailAndPassword(auth, email, pass);
+      formLogin.reset();
+    } catch (err) {
+      setAuthMessage("Invalid username or password.");
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "Login";
+    }
+  });
+
+  // 3. Admin Login (Password: 20634)
+  formAdmin.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const u = document.getElementById("admin-username").value.trim().toLowerCase();
+    const p = document.getElementById("admin-password").value.trim();
+
+    if (u !== ADMIN_USERNAME || p !== ADMIN_PIN) {
+      return setAuthMessage("Galat Admin Username ya Password!");
+    }
+
+    const btn = document.getElementById("btn-admin-submit");
+    btn.disabled = true;
+    btn.textContent = "Verifying Admin...";
+    setAuthMessage("");
+
+    try {
+      await signInWithEmailAndPassword(auth, ADMIN_EMAIL, ADMIN_AUTH_PASS);
+      formAdmin.reset();
+      document.getElementById("admin-username").value = "admin";
+    } catch (err) {
+      if (err.code === "auth/user-not-found" || err.code === "auth/invalid-credential") {
+        try {
+          const cred = await createUserWithEmailAndPassword(auth, ADMIN_EMAIL, ADMIN_AUTH_PASS);
+          await setDoc(doc(db, "users", cred.user.uid), {
+            username: "admin",
+            role: "admin",
+            createdAt: serverTimestamp()
+          });
+        } catch (createErr) {
+          setAuthMessage("Admin setup error: " + createErr.message);
+        }
+      } else {
+        setAuthMessage(err.message);
+      }
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "Login as Admin";
+    }
+  });
+
+  // Logout
+  document.getElementById("btn-logout").addEventListener("click", async () => {
+    closePlayerModal();
+    closeUploadModal();
+    await signOut(auth);
+  });
+
+  // ==================== AUTH STATE OBSERVER ====================
+  onAuthStateChanged(auth, async (user) => {
+    appLoader.hidden = true;
+    currentUser = user;
+
+    if (!user) {
+      isAdminUser = false;
+      currentProfile = null;
+      if (unsubVideos) unsubVideos();
+      // Disable Portal CSS so Login / Sign Up page uses ZERO CSS
+      portalCss.disabled = true;
+      appView.hidden = true;
+      authView.hidden = false;
+      setAuthMessage("");
+      return;
+    }
+
+    // Strict check: Sirf Admin email ko upload access milega
+    isAdminUser = (user.email === ADMIN_EMAIL);
+
+    try {
+      const userDocRef = doc(db, "users", user.uid);
+      const snap = await getDoc(userDocRef);
+      if (snap.exists()) {
+        currentProfile = snap.data();
+      } else {
+        const fallbackName = isAdminUser ? "admin" : user.email.split("@")[0];
+        currentProfile = { username: fallbackName, role: isAdminUser ? "admin" : "user" };
+        await setDoc(userDocRef, { ...currentProfile, createdAt: serverTimestamp() });
+      }
+    } catch {
+      currentProfile = {
+        username: isAdminUser ? "admin" : user.email.split("@")[0],
+        role: isAdminUser ? "admin" : "user"
+      };
+    }
+
+    // Enable Portal CSS after successful login
+    portalCss.disabled = false;
+    authView.hidden = true;
+    appView.hidden = false;
+
+    navUsername.textContent = currentProfile.username;
+    if (isAdminUser) {
+      navRoleBadge.textContent = "Admin";
+      navRoleBadge.className = "role-badge admin";
+      btnOpenUpload.hidden = false;
+      adminBanner.hidden = false;
+    } else {
+      navRoleBadge.textContent = "Viewer";
+      navRoleBadge.className = "role-badge user";
+      btnOpenUpload.hidden = true;
+      adminBanner.hidden = true;
+    }
+
+    listenToVideos();
+  });
+
+  // ==================== VIDEO FEED & FILTERS ====================
+  function listenToVideos() {
+    if (unsubVideos) unsubVideos();
+    const q = query(collection(db, "videos"), orderBy("createdAt", "desc"));
+    unsubVideos = onSnapshot(q, (snapshot) => {
+      allVideos = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+      renderVideos();
+    }, (err) => {
+      showToast("Error loading videos: " + err.message, "error");
+    });
+  }
+
+  function renderVideos() {
+    const filtered = allVideos.filter(v => {
+      const matchCat = activeCategory === "All" || v.category === activeCategory;
+      const q = searchTerm.trim().toLowerCase();
+      const matchSearch = !q ||
+        (v.title && v.title.toLowerCase().includes(q)) ||
+        (v.description && v.description.toLowerCase().includes(q));
+      return matchCat && matchSearch;
+    });
+
+    videoGrid.innerHTML = "";
+    if (filtered.length === 0) {
+      emptyVideos.hidden = false;
+      emptySubtext.textContent = isAdminUser
+        ? "Aap Admin hain — '+ Upload Video' button se pehla video upload karein."
+        : "Abhi koi video available nahi hai.";
+      return;
+    }
+
+    emptyVideos.hidden = true;
+
+    filtered.forEach(video => {
+      const card = document.createElement("article");
+      card.className = "video-card";
+
+      const thumbHtml = video.thumbnailUrl
+        ? `<img src="${escapeHtml(video.thumbnailUrl)}" alt="${escapeHtml(video.title)}" loading="lazy" />`
+        : `<video src="${escapeHtml(video.videoUrl)}#t=0.5" muted preload="metadata" playsinline></video>`;
+
+      card.innerHTML = `
+        <div class="thumb-box">
+          ${thumbHtml}
+          <span class="duration-tag">${formatDuration(video.duration)}</span>
+        </div>
+        <div class="card-body">
+          <div class="card-title">${escapeHtml(video.title)}</div>
+          <div class="card-meta">
+            <span class="cat-pill">${escapeHtml(video.category || "Other")}</span>
+            <span>${formatDate(video.createdAt)}</span>
+          </div>
+        </div>
+      `;
+
+      card.addEventListener("click", () => openPlayerModal(video));
+      videoGrid.appendChild(card);
+    });
+  }
+
+  document.getElementById("search-input").addEventListener("input", (e) => {
+    searchTerm = e.target.value;
+    renderVideos();
+  });
+
+  document.querySelectorAll(".cat-chip").forEach(chip => {
+    chip.addEventListener("click", () => {
+      document.querySelectorAll(".cat-chip").forEach(c => c.classList.remove("active"));
+      chip.classList.add("active");
+      activeCategory = chip.dataset.cat;
+      renderVideos();
+    });
+  });
+
+  // ==================== ADMIN VIDEO UPLOAD ====================
+  function openUploadModal() {
+    if (!isAdminUser) {
+      showToast("Sirf Admin hi video upload kar sakta hai!", "error");
+      return;
+    }
+    uploadModal.hidden = false;
+  }
+
+  function closeUploadModal() {
+    if (activeUploadTask) {
+      activeUploadTask.cancel();
+      activeUploadTask = null;
+    }
+    uploadModal.hidden = true;
+    formUploadVideo.reset();
+    selectedVideoFile = null;
+    selectedVideoDuration = 0;
+    selectedFileName.textContent = "";
+    previewBox.hidden = true;
+    uploadVideoPreview.src = "";
+    uploadProgressBox.hidden = true;
+    uploadProgressFill.style.width = "0%";
+    btnSubmitUpload.disabled = false;
+  }
+
+  btnOpenUpload.addEventListener("click", openUploadModal);
+  btnBannerUpload.addEventListener("click", openUploadModal);
+  document.getElementById("close-upload-modal").addEventListener("click", closeUploadModal);
+  document.getElementById("btn-cancel-modal").addEventListener("click", closeUploadModal);
+
+  videoDropzone.addEventListener("click", () => videoFileInput.click());
+
+  videoFileInput.addEventListener("change", (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    if (!file.type.startsWith("video/")) {
+      showToast("Please select a valid video file (MP4, WebM, MOV).", "error");
+      videoFileInput.value = "";
+      return;
+    }
+    if (file.size > 500 * 1024 * 1024) {
+      showToast("Video size must be under 500MB.", "error");
+      videoFileInput.value = "";
+      return;
+    }
+
+    selectedVideoFile = file;
+    const mb = (file.size / (1024 * 1024)).toFixed(1);
+    selectedFileName.textContent = `Selected: ${file.name} (${mb} MB)`;
+
+    const url = URL.createObjectURL(file);
+    uploadVideoPreview.src = url;
+    previewBox.hidden = false;
+    uploadVideoPreview.onloadedmetadata = () => {
+      selectedVideoDuration = uploadVideoPreview.duration || 0;
+    };
+  });
+
+  // Auto-capture video thumbnail via Canvas if Admin does not choose one
+  function generateVideoThumbnail(videoFile) {
+    return new Promise((resolve) => {
+      const tempVideo = document.createElement("video");
+      tempVideo.src = URL.createObjectURL(videoFile);
+      tempVideo.muted = true;
+      tempVideo.playsInline = true;
+
+      tempVideo.onloadeddata = () => {
+        tempVideo.currentTime = Math.min(1, (tempVideo.duration || 2) / 2);
+      };
+      tempVideo.onseeked = () => {
+        try {
+          const canvas = document.createElement("canvas");
+          canvas.width = 640;
+          canvas.height = 360;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(tempVideo, 0, 0, canvas.width, canvas.height);
+          canvas.toBlob((blob) => {
+            URL.revokeObjectURL(tempVideo.src);
+            resolve(blob);
+          }, "image/jpeg", 0.8);
+        } catch {
+          resolve(null);
+        }
+      };
+      tempVideo.onerror = () => resolve(null);
+    });
+  }
+
+  document.getElementById("btn-cancel-upload").addEventListener("click", () => {
+    if (activeUploadTask) {
+      activeUploadTask.cancel();
+      activeUploadTask = null;
+      showToast("Upload cancelled.", "warning");
+      uploadProgressBox.hidden = true;
+      btnSubmitUpload.disabled = false;
+    }
+  });
+
+  formUploadVideo.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (!isAdminUser) {
+      return showToast("Access Denied: Sirf Admin hi upload kar sakta hai!", "error");
+    }
+    if (!selectedVideoFile) {
+      return showToast("Please select a video file first.", "error");
+    }
+
+    const title = document.getElementById("video-title").value.trim();
+    const category = document.getElementById("video-category").value;
+    const description = document.getElementById("video-desc").value.trim();
+    const customThumb = thumbFileInput.files[0];
+
+    if (!title) return showToast("Video title is required.", "error");
+    if (customThumb && !customThumb.type.startsWith("image/")) {
+      return showToast("Thumbnail must be an image file (JPG, PNG, WebP).", "error");
+    }
+
+    btnSubmitUpload.disabled = true;
+    uploadProgressBox.hidden = false;
+    uploadStatusText.textContent = "Uploading video...";
+    uploadPercent.textContent = "0%";
+    uploadProgressFill.style.width = "0%";
+
+    try {
+      const timestamp = Date.now();
+      const safeName = selectedVideoFile.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+      const videoStoragePath = `videos/${timestamp}_${safeName}`;
+      const videoRef = ref(storage, videoStoragePath);
+
+      activeUploadTask = uploadBytesResumable(videoRef, selectedVideoFile, {
+        contentType: selectedVideoFile.type
+      });
+
+      const videoUrl = await new Promise((resolve, reject) => {
+        activeUploadTask.on(
+          "state_changed",
+          (snap) => {
+            const pct = Math.round((snap.bytesTransferred / snap.totalBytes) * 100);
+            uploadPercent.textContent = `${pct}%`;
+            uploadProgressFill.style.width = `${pct}%`;
+          },
+          (err) => reject(err),
+          async () => {
+            const url = await getDownloadURL(activeUploadTask.snapshot.ref);
+            resolve(url);
+          }
+        );
+      });
+
+      activeUploadTask = null;
+      uploadStatusText.textContent = "Saving thumbnail & details...";
+
+      // Thumbnail upload
+      let thumbnailUrl = "";
+      let thumbStoragePath = "";
+      const thumbBlob = customThumb || await generateVideoThumbnail(selectedVideoFile);
+
+      if (thumbBlob) {
+        thumbStoragePath = `thumbnails/${timestamp}_thumb.jpg`;
+        const thumbRef = ref(storage, thumbStoragePath);
+        await uploadBytes(thumbRef, thumbBlob, { contentType: "image/jpeg" });
+        thumbnailUrl = await getDownloadURL(thumbRef);
+      }
+
+      await addDoc(collection(db, "videos"), {
+        title,
+        category,
+        description,
+        videoUrl,
+        videoStoragePath,
+        thumbnailUrl,
+        thumbStoragePath,
+        duration: selectedVideoDuration,
+        uploadedBy: currentUser.uid,
+        uploaderName: "admin",
+        createdAt: serverTimestamp()
+      });
+
+      showToast("Video published successfully!", "success");
+      closeUploadModal();
+    } catch (err) {
+      if (err.code !== "storage/canceled") {
+        showToast("Upload failed: " + err.message, "error");
+      }
+      btnSubmitUpload.disabled = false;
+      uploadProgressBox.hidden = true;
+    }
+  });
+
+  // ==================== VIDEO PLAYER, LIKES, COMMENTS & DELETE ====================
+  function openPlayerModal(video) {
+    currentPlayingVideo = video;
+    document.getElementById("player-title").textContent = video.title;
+    document.getElementById("player-category").textContent = video.category || "Other";
+    document.getElementById("player-date").textContent = formatDate(video.createdAt);
+    document.getElementById("player-desc").textContent = video.description || "No description provided.";
+
+    mainVideoPlayer.src = video.videoUrl;
+    btnDeleteVideo.hidden = !isAdminUser;
+    playerModal.hidden = false;
+
+    listenLikes(video.id);
+    listenComments(video.id);
+  }
+
+  function closePlayerModal() {
+    playerModal.hidden = true;
+    mainVideoPlayer.pause();
+    mainVideoPlayer.src = "";
+    currentPlayingVideo = null;
+    if (unsubLikes) unsubLikes();
+    if (unsubComments) unsubComments();
+  }
+
+  document.getElementById("close-player-modal").addEventListener("click", closePlayerModal);
+
+  function listenLikes(videoId) {
+    if (unsubLikes) unsubLikes();
+    unsubLikes = onSnapshot(collection(db, "videos", videoId, "likes"), (snap) => {
+      document.getElementById("player-like-count").textContent = snap.size;
+      userLikedCurrent = snap.docs.some(d => d.id === currentUser.uid);
+      btnLikeVideo.textContent = `${userLikedCurrent ? "❤️ Liked" : "👍 Like"} (${snap.size})`;
+    });
+  }
+
+  btnLikeVideo.addEventListener("click", async () => {
+    if (!currentPlayingVideo || !currentUser) return;
+    const likeRef = doc(db, "videos", currentPlayingVideo.id, "likes", currentUser.uid);
+    if (userLikedCurrent) {
+      await deleteDoc(likeRef);
+    } else {
+      await setDoc(likeRef, { createdAt: serverTimestamp() });
+    }
+  });
+
+  function listenComments(videoId) {
+    if (unsubComments) unsubComments();
+    const q = query(collection(db, "videos", videoId, "comments"), orderBy("createdAt", "desc"));
+    unsubComments = onSnapshot(q, (snap) => {
+      document.getElementById("comment-count").textContent = snap.size;
+      const list = document.getElementById("comments-list");
+      list.innerHTML = "";
+      if (snap.empty) {
+        list.innerHTML = `<p style="font-size:0.85rem; color:var(--text-muted);">No comments yet.</p>`;
+        return;
+      }
+      snap.forEach(d => {
+        const c = d.data();
+        const item = document.createElement("div");
+        item.className = "comment-item";
+        item.innerHTML = `
+          <div class="comment-top">
+            <strong>${escapeHtml(c.username || "User")}</strong>
+            <span>${formatDate(c.createdAt)}</span>
+          </div>
+          <p style="font-size:0.88rem;">${escapeHtml(c.text)}</p>
+        `;
+        list.appendChild(item);
+      });
+    });
+  }
+
+  document.getElementById("form-comment").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (!currentPlayingVideo || !currentUser) return;
+    const input = document.getElementById("comment-input");
+    const text = input.value.trim();
+    if (!text) return;
+
+    input.value = "";
+    await addDoc(collection(db, "videos", currentPlayingVideo.id, "comments"), {
+      uid: currentUser.uid,
+      username: currentProfile?.username || "User",
+      text,
+      createdAt: serverTimestamp()
+    });
+  });
+
+  // Admin Delete Video
+  btnDeleteVideo.addEventListener("click", async () => {
+    if (!isAdminUser || !currentPlayingVideo) return;
+    if (!confirm(`Delete "${currentPlayingVideo.title}" permanently?`)) return;
+
+    const vid = currentPlayingVideo;
+    closePlayerModal();
+
+    try {
+      if (vid.videoStoragePath) {
+        await deleteObject(ref(storage, vid.videoStoragePath)).catch(() => {});
+      }
+      if (vid.thumbStoragePath) {
+        await deleteObject(ref(storage, vid.thumbStoragePath)).catch(() => {});
+      }
+      await deleteDoc(doc(db, "videos", vid.id));
+      showToast("Video deleted!", "success");
+    } catch (err) {
+      showToast("Delete failed: " + err.message, "error");
+    }
+  });
+</script>
+
+</body>
+</html>
