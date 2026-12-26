@@ -1190,7 +1190,7 @@
     if (!file) return;
 
     if (!file.type.startsWith("video/")) {
-      showToast("Please select a valid video file (MP4,MKV, WebM, MOV).", "error");
+      showToast("Please select a valid video file (MP4,WebM).", "error");
       videoFileInput.value = "";
       return;
     }
