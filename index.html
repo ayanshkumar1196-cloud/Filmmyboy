@@ -1194,14 +1194,14 @@
       videoFileInput.value = "";
       return;
     }
-    if (file.size > 4GB * 1024 * 1024) {
+    if (file.size > 4 * 1024 * 1024) {
       showToast("Video size must be under 4GB.", "error");
       videoFileInput.value = "";
       return;
     }
 
     selectedVideoFile = file;
-    const mb = (file.size / (1024 * 1024)).toFixed(1);
+    const mb = (file.size 500MB/ (1024 * 1024)).toFixed(1);
     selectedFileName.textContent = `Selected: ${file.name} (${mb} MB)`;
 
     const url = URL.createObjectURL(file);
